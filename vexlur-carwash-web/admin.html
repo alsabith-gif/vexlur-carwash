@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vexlur Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --dark: #060913; --dark-accent: #0b1122; --dark-card: rgba(14, 21, 38, 0.75);
+  --accent: #4eb8e0; --accent-secondary: #2a8abf; --accent-glow: rgba(78, 184, 224, 0.18);
+  --text: #e8f4fb; --muted: #7ba8c0; --border: rgba(78, 184, 224, 0.15);
+  --border-glow: rgba(78, 184, 224, 0.45); --green: #22c55e; --amber: #f59e0b; --red: #ef4444;
+  --glass-shadow: 0 8px 32px rgba(0,0,0,0.4); --radius-sm: 8px; --radius-md: 16px;
+  --radius-lg: 24px; --radius-xl: 40px; --transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+html { scroll-behavior: smooth; overflow-x: hidden; }
+body { font-family: 'Outfit', sans-serif; background: var(--dark); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+.hidden { display: none !important; }
+.bg-overlay { position: fixed; inset: 0; z-index: -2; background: radial-gradient(circle at 15% 25%, rgba(78,184,224,0.09) 0%, transparent 45%), radial-gradient(circle at 85% 75%, rgba(42,138,191,0.06) 0%, transparent 50%), linear-gradient(180deg, #060913 0%, #0c1524 100%); }
+.bg-grid { position: fixed; inset: 0; z-index: -1; opacity: 0.03; background-image: linear-gradient(var(--accent) 1px, transparent 1px), linear-gradient(90deg, var(--accent) 1px, transparent 1px); background-size: 50px 50px; }
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.login-card { background: var(--dark-card); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 3rem 2.5rem; width: 100%; max-width: 400px; box-shadow: var(--glass-shadow), 0 0 60px rgba(78,184,224,0.07); animation: fadeUp 0.6s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+.login-logo { font-family: 'Bebas Neue', sans-serif; font-size: 2.2rem; color: var(--accent); letter-spacing: 0.1em; display: flex; align-items: center; gap: 10px; margin-bottom: 1.8rem; }
+.login-logo span { font-family: 'Outfit', sans-serif; font-size: 0.75rem; font-weight: 600; color: var(--muted); letter-spacing: 0.2em; text-transform: uppercase; line-height: 1.2; padding-left: 10px; border-left: 1px solid var(--border); }
+.login-card h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 6px; }
+.login-card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 2rem; }
+.field-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); display: block; margin-bottom: 6px; letter-spacing: 0.05em; text-transform: uppercase; }
+.field-input { width: 100%; padding: 12px 16px; background: rgba(78,184,224,0.05); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.95rem; font-family: 'Outfit', sans-serif; color: var(--text); outline: none; transition: var(--transition); margin-bottom: 1.2rem; }
+.field-input:focus { border-color: var(--accent); background: rgba(78,184,224,0.09); box-shadow: 0 0 0 3px rgba(78,184,224,0.12); }
+.err-msg { font-size: 0.82rem; color: var(--red); margin-bottom: 12px; display: none; }
+.btn-primary { width: 100%; padding: 13px; background: var(--accent); color: #040810; border: none; border-radius: var(--radius-xl); font-size: 0.95rem; font-weight: 800; font-family: 'Outfit', sans-serif; cursor: pointer; letter-spacing: 0.05em; transition: var(--transition); box-shadow: 0 4px 20px rgba(78,184,224,0.35); }
+.btn-primary:hover { background: #75ccec; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(78,184,224,0.5); }
+#app { display: none; }
+.topbar { position: sticky; top: 0; z-index: 100; background: rgba(6,9,19,0.85); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); padding: 0.9rem 2.5rem; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.topbar-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; color: var(--accent); letter-spacing: 0.1em; display: flex; align-items: center; gap: 8px; text-decoration: none; }
+.topbar-logo small { font-family: 'Outfit', sans-serif; font-size: 0.65rem; font-weight: 600; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; border-left: 1px solid var(--border); padding-left: 8px; line-height: 1.2; }
+.tabs { display: flex; gap: 6px; }
+.tab { padding: 7px 18px; font-size: 0.82rem; font-weight: 700; font-family: 'Outfit', sans-serif; border: 1px solid var(--border); border-radius: var(--radius-xl); background: transparent; color: var(--muted); cursor: pointer; transition: var(--transition); letter-spacing: 0.04em; }
+.tab:hover { border-color: var(--accent); color: var(--accent); }
+.tab.active { background: var(--accent); color: #040810; border-color: var(--accent); box-shadow: 0 0 16px rgba(78,184,224,0.3); }
+.btn-signout { font-size: 0.82rem; color: var(--muted); background: none; border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 6px 14px; cursor: pointer; font-family: 'Outfit', sans-serif; transition: var(--transition); }
+.btn-signout:hover { border-color: var(--red); color: var(--red); }
+.content { max-width: 1140px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+.slabel { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.15em; color: var(--accent); text-transform: uppercase; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+.slabel::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.glass-card { background: var(--dark-card); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--glass-shadow); transition: var(--transition); padding: 1.4rem; margin-bottom: 14px; }
+.glass-card:hover { border-color: var(--border-glow); }
+.pkg-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+.pkg-field { display: flex; flex-direction: column; }
+.pkg-field label { font-size: 0.72rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; letter-spacing: 0.05em; text-transform: uppercase; }
+.pkg-field input { padding: 10px 14px; background: rgba(78,184,224,0.05); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.9rem; font-family: 'Outfit', sans-serif; color: var(--text); outline: none; transition: var(--transition); width: 100%; }
+.pkg-field input:focus { border-color: var(--accent); background: rgba(78,184,224,0.09); }
+.f1{flex:1;min-width:100px} .f2{flex:2;min-width:160px} .f3{flex:3;min-width:200px}
+.btn-del { background: none; border: 1px solid rgba(239,68,68,0.2); border-radius: var(--radius-sm); color: rgba(239,68,68,0.4); font-size: 1.1rem; padding: 8px 12px; cursor: pointer; transition: var(--transition); align-self: flex-end; line-height: 1; }
+.btn-del:hover { background: rgba(239,68,68,0.1); border-color: var(--red); color: var(--red); }
+.strip { display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin-top: 18px; }
+.btn-save { padding: 10px 24px; background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; border: none; border-radius: var(--radius-xl); font-size: 0.88rem; font-weight: 700; font-family: 'Outfit', sans-serif; cursor: pointer; transition: var(--transition); box-shadow: 0 4px 15px rgba(34,197,94,0.3); }
+.btn-save:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(34,197,94,0.45); }
+.btn-add { padding: 10px 20px; margin-top: 10px; background: transparent; color: var(--accent); border: 1px dashed rgba(78,184,224,0.4); border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 700; font-family: 'Outfit', sans-serif; cursor: pointer; transition: var(--transition); width: 100%; }
+.btn-add:hover { background: var(--accent-glow); border-color: var(--accent); }
+.saved-msg { font-size: 0.82rem; color: var(--green); font-weight: 600; display: none; }
+.info-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+.info-grid .pkg-field { flex: 1; min-width: 180px; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 28px; }
+.metric { background: var(--dark-card); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.3rem 1.4rem; transition: var(--transition); position: relative; overflow: hidden; }
+.metric::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 80% 20%, rgba(78,184,224,0.06) 0%, transparent 60%); }
+.metric:hover { border-color: var(--border-glow); transform: translateY(-3px); }
+.metric-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+.metric-value { font-size: 2rem; font-weight: 800; line-height: 1; margin-bottom: 4px; }
+.metric-sub { font-size: 0.72rem; color: var(--muted); }
+.mv-green { color: var(--green); } .mv-amber { color: var(--amber); } .mv-accent { color: var(--accent); }
+.charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+@media(max-width:650px){ .charts-row { grid-template-columns: 1fr; } }
+.panel { background: var(--dark-card); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.4rem; transition: var(--transition); }
+.panel:hover { border-color: var(--border-glow); }
+.panel h3 { font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 16px; }
+.ch { position: relative; width: 100%; height: 200px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: 0.72rem; color: var(--muted); }
+.ld { width: 9px; height: 9px; border-radius: 2px; display: inline-block; margin-right: 4px; vertical-align: middle; }
+.add-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.add-row input, .add-row select { padding: 10px 14px; background: rgba(78,184,224,0.05); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.88rem; font-family: 'Outfit', sans-serif; color: var(--text); outline: none; flex: 1; min-width: 120px; transition: var(--transition); }
+.add-row input:focus, .add-row select:focus { border-color: var(--accent); background: rgba(78,184,224,0.09); }
+.add-row select option { background: #0b1122; color: var(--text); }
+.btn-add-client { padding: 10px 20px; background: var(--accent); color: #040810; border: none; border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 700; font-family: 'Outfit', sans-serif; cursor: pointer; white-space: nowrap; transition: var(--transition); }
+.btn-add-client:hover { background: #75ccec; transform: translateY(-2px); }
+.search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.search-row input, .search-row select { padding: 10px 14px; background: rgba(78,184,224,0.05); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.88rem; font-family: 'Outfit', sans-serif; color: var(--text); outline: none; transition: var(--transition); }
+.search-row input { flex: 1; }
+.search-row input:focus, .search-row select:focus { border-color: var(--accent); }
+.search-row select option { background: #0b1122; }
+.twrap { background: var(--dark-card); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+th { font-size: 0.68rem; color: var(--muted); font-weight: 700; text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border); white-space: nowrap; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(78,184,224,0.03); }
+td { padding: 12px 16px; border-bottom: 1px solid rgba(78,184,224,0.06); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(78,184,224,0.03); }
+.sbtn { font-size: 0.75rem; font-weight: 700; padding: 5px 14px; border-radius: var(--radius-xl); border: none; cursor: pointer; transition: var(--transition); }
+.done { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+.done:hover { background: rgba(34,197,94,0.25); }
+.pending { background: rgba(245,158,11,0.15); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+.pending:hover { background: rgba(245,158,11,0.25); }
+.dbtn { background: none; border: none; cursor: pointer; color: rgba(239,68,68,0.3); font-size: 1rem; padding: 3px 8px; transition: var(--transition); }
+.dbtn:hover { color: var(--red); }
+.nodata { text-align: center; padding: 3rem; color: var(--muted); font-size: 0.88rem; }
+.toast { position: fixed; bottom: 28px; right: 28px; background: var(--dark-card); backdrop-filter: blur(16px); border: 1px solid var(--border-glow); color: var(--text); padding: 12px 22px; border-radius: var(--radius-md); font-size: 0.85rem; font-weight: 600; z-index: 999; opacity: 0; transform: translateY(12px); transition: all 0.3s; pointer-events: none; box-shadow: 0 0 20px rgba(78,184,224,0.15); }
+.toast.show { opacity: 1; transform: translateY(0); }
+.spin { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: sp 0.7s linear infinite; vertical-align: middle; margin-right: 8px; }
+@keyframes sp { to { transform: rotate(360deg); } }
+@keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.glass-card, .metric, .panel { animation: slideIn 0.4s ease both; }
+@media (max-width: 640px) { .topbar { padding: 0.8rem 1.2rem; } .content { padding: 1.5rem 1rem; } .tabs { gap: 4px; } .tab { padding: 6px 12px; font-size: 0.75rem; } }
+</style>
+</head>
+<body>
+<div class="bg-overlay"></div>
+<div class="bg-grid"></div>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-card">
+    <div class="login-logo">VEXLUR <span>CAR WASH<br>Admin Panel</span></div>
+    <h2>Welcome back</h2>
+    <p>Sign in to manage your car wash business</p>
+    <label class="field-label">Password</label>
+    <input type="password" id="pwInput" class="field-input" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="err-msg" id="loginErr">Incorrect password. Try again.</div>
+    <button class="btn-primary" onclick="doLogin()">Sign In →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-logo">VEXLUR <small>CAR WASH<br>Admin</small></div>
+    <div class="tabs">
+      <button class="tab active" id="tab-editor" onclick="switchMode('editor')">✏️ Website Editor</button>
+      <button class="tab" id="tab-dash" onclick="switchMode('dash')">📊 Dashboard</button>
+      <button class="tab" id="tab-reviews" onclick="switchMode('reviews')">⭐ Reviews</button>
+    </div>
+    <button class="btn-signout" onclick="doLogout()">✕ Sign Out</button>
+  </div>
+
+  <div class="content">
+
+    <!-- EDITOR MODE -->
+    <div id="editorMode">
+      <div class="slabel">Packages &amp; Pricing</div>
+      <div id="pkgList"><span class="spin"></span>Loading packages...</div>
+      <button class="btn-add" onclick="addPkg()">+ Add Package</button>
+      <div style="margin-top:2.5rem"></div>
+      <div class="slabel">Business Info</div>
+      <div class="glass-card">
+        <div class="info-grid">
+          <div class="pkg-field f3"><label>Tagline</label><input type="text" id="tagline" class="field-input" style="margin-bottom:0" placeholder="Premium Mobile Car Wash — Kerala"></div>
+          <div class="pkg-field f2"><label>WhatsApp / Phone</label><input type="text" id="bizPhone" class="field-input" style="margin-bottom:0" placeholder="+91 XXXXX XXXXX"></div>
+          <div class="pkg-field f2"><label>Service Area</label><input type="text" id="area" class="field-input" style="margin-bottom:0" placeholder="Kozhikode, Wayanad"></div>
+        </div>
+        <div class="strip">
+          <span class="saved-msg" id="savedMsg">✓ Saved to Firebase!</span>
+          <button class="btn-save" onclick="saveAll()">Save All Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD MODE -->
+    <div id="dashMode" class="hidden">
+      <div class="metrics" id="metrics"><span class="spin"></span>Loading...</div>
+      <div class="slabel">Add New Booking</div>
+      <button class="btn-add-client" onclick="resetTicketCounter()" style="margin-bottom:14px;">↺ Reset Booking ID to VEX-00001</button>
+      <div class="add-row">
+        <input type="text" id="cName" placeholder="Client name">
+        <input type="text" id="cPhone" placeholder="Phone number">
+        <input type="text" id="cCar" placeholder="Car (e.g. Swift White)">
+        <select id="cPkg"></select>
+        <input type="date" id="cDate">
+        <button class="btn-add-client" onclick="addClient()">+ Add</button>
+      </div>
+      <div class="charts-row">
+        <div class="panel">
+          <h3>Monthly Revenue (₹)</h3>
+          <div class="ch"><canvas id="revenueChart"></canvas></div>
+          <div class="legend"><span><span class="ld" style="background:var(--green)"></span>Revenue</span></div>
+        </div>
+        <div class="panel">
+          <h3>Jobs by Service</h3>
+          <div class="ch"><canvas id="serviceChart"></canvas></div>
+          <div id="svcLegend" class="legend"></div>
+        </div>
+      </div>
+      <div class="slabel">All Clients &amp; Jobs</div>
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="Search by name, phone, car..." oninput="renderTable()">
+        <select id="filterStatus" onchange="renderTable()">
+          <option value="">All jobs</option>
+          <option value="pending">Pending only</option>
+          <option value="done">Done only</option>
+        </select>
+      </div>
+      <div class="twrap">
+        <table>
+          <thead><tr><th>Date</th><th>Client</th><th>Phone</th><th>Car</th><th>Package</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+          <tbody id="clientTable"></tbody>
+        </table>
+        <div id="noData" class="nodata hidden">No records found.</div>
+      </div>
+    </div>
+
+    <!-- REVIEWS MODE -->
+    <div id="reviewsMode" class="hidden">
+      <div class="slabel">Client Reviews</div>
+      <div style="display:flex; justify-content:flex-end; margin-bottom:14px;">
+        <button class="btn-add-client" style="background:var(--red);box-shadow:0 4px 15px rgba(239,68,68,0.3);" onclick="deleteAllReviews()">🗑 Delete All Reviews</button>
+      </div>
+      <div class="twrap">
+        <table>
+          <thead><tr><th>Name</th><th>Vehicle</th><th>Stars</th><th>Review</th><th>Date</th><th></th></tr></thead>
+          <tbody id="reviewsTable"></tbody>
+        </table>
+        <div id="noReviews" class="nodata hidden">No reviews yet.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, doc, getDocs, setDoc, addDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const cfg = {
+  apiKey:"AIzaSyCaTnIt5iXJ2UAJ4wenkd08QpFuJZUBBAI",
+  authDomain:"vexlur-admin.firebaseapp.com",
+  projectId:"vexlur-admin",
+  storageBucket:"vexlur-admin.firebasestorage.app",
+  messagingSenderId:"248893225520",
+  appId:"1:248893225520:web:5b9eb8714215ae8909cbf5"
+};
+
+const fapp = initializeApp(cfg);
+const db = getFirestore(fapp);
+const PW = 'vexlur2025';
+let packages = [], clients = [], rChart = null, sChart = null;
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+window.doLogin = function() {
+  const pw = document.getElementById('pwInput').value.trim();
+  if (pw === PW) {
+    document.getElementById('loginWrap').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    loadEditor();
+  } else {
+    document.getElementById('loginErr').style.display = 'block';
+  }
+};
+
+window.doLogout = function() {
+  document.getElementById('loginWrap').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('pwInput').value = '';
+  document.getElementById('loginErr').style.display = 'none';
+};
+
+window.resetTicketCounter = async function() {
+  if (!confirm('Reset next booking ID to VEX-00001?')) return;
+  await setDoc(doc(db, 'settings', 'orderCounter'), { count: 0 });
+  toast('Booking ID reset to VEX-00001');
+};
+
+window.switchMode = function(m) {
+  document.getElementById('editorMode').classList.toggle('hidden', m !== 'editor');
+  document.getElementById('dashMode').classList.toggle('hidden', m !== 'dash');
+  document.getElementById('reviewsMode').classList.toggle('hidden', m !== 'reviews');
+  document.getElementById('tab-editor').classList.toggle('active', m === 'editor');
+  document.getElementById('tab-dash').classList.toggle('active', m === 'dash');
+  document.getElementById('tab-reviews').classList.toggle('active', m === 'reviews');
+  if (m === 'dash') loadDash();
+  if (m === 'reviews') loadReviews();
+};
+
+async function loadEditor() {
+  try {
+    const snap = await getDocs(collection(db, 'packages'));
+    if (snap.empty) {
+      const defaults = [
+        {name:'Basic exterior wash', price:399, desc:'Hand wash, rinse & dry', order:1},
+        {name:'Full interior & exterior', price:999, desc:'Full wash + vacuum + interior wipe', order:2},
+        {name:'Premium detail package', price:0, desc:'Deep clean + polish + seat shampoo', order:3}
+      ];
+      for (const p of defaults) {
+        const r = await addDoc(collection(db, 'packages'), p);
+        packages.push({id: r.id, ...p});
+      }
+    } else {
+      packages = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a,b) => (a.order||0)-(b.order||0));
+    }
+    const bSnap = await getDocs(collection(db, 'settings'));
+    bSnap.forEach(d => {
+      const data = d.data();
+      if (data.tagline) document.getElementById('tagline').value = data.tagline;
+      if (data.phone) document.getElementById('bizPhone').value = data.phone;
+      if (data.area) document.getElementById('area').value = data.area;
+    });
+    renderPkgs();
+    toast('Loaded from Firebase ✓');
+  } catch(e) {
+    document.getElementById('pkgList').innerHTML = '<p style="color:var(--red);font-size:13px">Error: ' + e.message + '</p>';
+  }
+}
+
+function renderPkgs() {
+  const el = document.getElementById('pkgList');
+  if (!packages.length) { el.innerHTML = '<p style="color:var(--muted);font-size:13px">No packages.</p>'; return; }
+  el.innerHTML = packages.map(p => `
+    <div class="glass-card"><div class="pkg-row">
+      <div class="pkg-field f3"><label>Package Name</label><input type="text" value="${p.name}" oninput="updPkg('${p.id}','name',this.value)"></div>
+      <div class="pkg-field f1"><label>Price (₹)</label><input type="number" value="${p.price||''}" placeholder="TBD" oninput="updPkg('${p.id}','price',this.value)"></div>
+      <div class="pkg-field f3"><label>Description</label><input type="text" value="${p.desc||''}" oninput="updPkg('${p.id}','desc',this.value)"></div>
+      <button class="btn-del" onclick="delPkg('${p.id}')">🗑</button>
+    </div></div>`).join('');
+}
+
+window.updPkg = function(id, key, val) {
+  const p = packages.find(x => x.id === id);
+  if (p) p[key] = key === 'price' ? (parseFloat(val)||0) : val;
+};
+
+window.addPkg = async function() {
+  const r = await addDoc(collection(db, 'packages'), {name:'New package', price:0, desc:'Description here', order: packages.length+1});
+  packages.push({id: r.id, name:'New package', price:0, desc:'Description here', order: packages.length+1});
+  renderPkgs(); toast('Package added!');
+};
+
+window.delPkg = async function(id) {
+  if (!confirm('Delete this package?')) return;
+  await deleteDoc(doc(db, 'packages', id));
+  packages = packages.filter(x => x.id !== id);
+  renderPkgs(); toast('Package deleted');
+};
+
+window.saveAll = async function() {
+  try {
+    for (const p of packages) {
+      await setDoc(doc(db, 'packages', p.id), {name:p.name, price:p.price||0, desc:p.desc||'', order:p.order||0});
+    }
+    await setDoc(doc(db, 'settings', 'biz'), {
+      tagline: document.getElementById('tagline').value,
+      phone: document.getElementById('bizPhone').value,
+      area: document.getElementById('area').value
+    });
+    const sm = document.getElementById('savedMsg');
+    sm.style.display = 'inline';
+    setTimeout(() => sm.style.display = 'none', 2500);
+    toast('All saved! ✓');
+  } catch(e) { toast('Error: ' + e.message); }
+};
+
+async function loadDash() {
+  try {
+    const snap = await getDocs(collection(db, 'clients'));
+    clients = snap.docs.map(d => ({id: d.id, ...d.data()})).sort((a,b) => b.date.localeCompare(a.date));
+    fillPkgDrop(); renderMetrics(); renderCharts(); renderTable();
+    document.getElementById('cDate').value = new Date().toISOString().split('T')[0];
+  } catch(e) { toast('Error: ' + e.message); }
+}
+
+function fillPkgDrop() {
+  document.getElementById('cPkg').innerHTML = packages.map(p =>
+    `<option value="${p.name}">${p.name} (₹${p.price||'TBD'})</option>`).join('');
+}
+
+function renderMetrics() {
+  const done = clients.filter(c => c.status === 'done');
+  const pend = clients.filter(c => c.status === 'pending');
+  const rev = done.reduce((s,c) => s+(c.amount||0), 0);
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric"><div class="metric-label">Total Revenue</div><div class="metric-value mv-green">₹${rev.toLocaleString()}</div><div class="metric-sub">Completed jobs</div></div>
+    <div class="metric"><div class="metric-label">Total Jobs</div><div class="metric-value mv-accent">${clients.length}</div><div class="metric-sub">${done.length} done · ${pend.length} pending</div></div>
+    <div class="metric"><div class="metric-label">Pending</div><div class="metric-value mv-amber">${pend.length}</div><div class="metric-sub">Need completion</div></div>
+    <div class="metric"><div class="metric-label">Avg. Job Value</div><div class="metric-value">₹${done.length ? Math.round(rev/done.length).toLocaleString():0}</div><div class="metric-sub">Per completed job</div></div>`;
+}
+
+function renderCharts() {
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const rm = Array(12).fill(0);
+  clients.filter(c=>c.status==='done').forEach(c=>{rm[new Date(c.date).getMonth()]+=(c.amount||0);});
+  const cm = new Date().getMonth();
+  if (rChart) rChart.destroy();
+  rChart = new Chart(document.getElementById('revenueChart'), {
+    type:'bar', data:{labels:months.slice(0,cm+1), datasets:[{label:'Revenue',data:rm.slice(0,cm+1),backgroundColor:'rgba(34,197,94,0.7)',borderRadius:6,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'₹'+v.toLocaleString(),color:'#7ba8c0'},grid:{color:'rgba(78,184,224,0.07)'},border:{color:'transparent'}},x:{ticks:{color:'#7ba8c0'},grid:{display:false},border:{color:'transparent'}}}}
+  });
+  const pc={};
+  clients.forEach(c=>{pc[c.pkg]=(pc[c.pkg]||0)+1;});
+  const pl=Object.keys(pc), pd=pl.map(k=>pc[k]);
+  const colors=['#22c55e','#4eb8e0','#f59e0b','#ec4899','#8b5cf6'];
+  if (sChart) sChart.destroy();
+  sChart = new Chart(document.getElementById('serviceChart'), {
+    type:'doughnut', data:{labels:pl,datasets:[{data:pd,backgroundColor:colors.slice(0,pl.length),borderWidth:2,borderColor:'rgba(6,9,19,0.8)'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'65%'}
+  });
+  document.getElementById('svcLegend').innerHTML = pl.map((l,i)=>`<span><span class="ld" style="background:${colors[i]}"></span>${l}</span>`).join('');
+}
+
+window.addClient = async function() {
+  const name=document.getElementById('cName').value.trim();
+  const phone=document.getElementById('cPhone').value.trim();
+  const car=document.getElementById('cCar').value.trim();
+  const pkg=document.getElementById('cPkg').value;
+  const date=document.getElementById('cDate').value;
+  if(!name||!phone||!car||!date){toast('Please fill all fields!');return;}
+  const po=packages.find(p=>p.name===pkg);
+  const nc={name,phone,car,pkg,amount:po?po.price:0,date,status:'pending'};
+  try {
+    const r=await addDoc(collection(db,'clients'),nc);
+    clients.unshift({id:r.id,...nc});
+    document.getElementById('cName').value='';
+    document.getElementById('cPhone').value='';
+    document.getElementById('cCar').value='';
+    renderMetrics();renderCharts();renderTable();
+    toast('Client added! ✓');
+  } catch(e){toast('Error: '+e.message);}
+};
+
+window.toggleStatus = async function(id) {
+  const c=clients.find(x=>x.id===id);
+  if(!c)return;
+  c.status=c.status==='done'?'pending':'done';
+  try {
+    await updateDoc(doc(db,'clients',id),{status:c.status});
+    renderMetrics();renderCharts();renderTable();
+    toast(c.status==='done'?'Marked as done! ✓':'Marked as pending');
+  } catch(e){toast('Error: '+e.message);}
+};
+
+window.deleteClient = async function(id) {
+  if(!confirm('Delete this record?'))return;
+  try {
+    await deleteDoc(doc(db,'clients',id));
+    clients=clients.filter(x=>x.id!==id);
+    renderMetrics();renderCharts();renderTable();
+    toast('Deleted');
+  } catch(e){toast('Error: '+e.message);}
+};
+
+window.renderTable = function() {
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const fs=document.getElementById('filterStatus').value;
+  const f=clients.filter(c=>{
+    const m=!q||(c.name+c.phone+c.car+c.pkg).toLowerCase().includes(q);
+    return m&&(!fs||c.status===fs);
+  });
+  const tb=document.getElementById('clientTable');
+  if(!f.length){tb.innerHTML='';document.getElementById('noData').classList.remove('hidden');return;}
+  document.getElementById('noData').classList.add('hidden');
+  tb.innerHTML=f.map(c=>`<tr>
+    <td style="color:var(--muted)">${c.date}</td>
+    <td><strong>${c.name}</strong></td>
+    <td style="color:var(--muted)">${c.phone}</td>
+    <td>${c.car}</td>
+    <td style="font-size:0.8rem;color:var(--muted)">${c.pkg}</td>
+    <td><strong style="color:var(--accent)">₹${(c.amount||0).toLocaleString()}</strong></td>
+    <td><button class="sbtn ${c.status}" onclick="toggleStatus('${c.id}')">${c.status==='done'?'✓ Done':'⏳ Pending'}</button></td>
+    <td><button class="dbtn" onclick="deleteClient('${c.id}')">🗑</button></td>
+  </tr>`).join('');
+};
+
+async function loadReviews() {
+  try {
+    const snap = await getDocs(collection(db, 'reviews'));
+    const tb = document.getElementById('reviewsTable');
+    const noRev = document.getElementById('noReviews');
+    if (snap.empty) {
+      tb.innerHTML = '';
+      noRev.classList.remove('hidden');
+      return;
+    }
+    noRev.classList.add('hidden');
+    tb.innerHTML = snap.docs.map(d => {
+      const r = d.data();
+      const stars = '★'.repeat(r.stars||0) + '☆'.repeat(5-(r.stars||0));
+      return `<tr>
+        <td><strong>${r.name}</strong></td>
+        <td style="color:var(--muted)">${r.car||'-'}</td>
+        <td style="color:var(--amber)">${stars}</td>
+        <td style="font-size:0.82rem">${r.body||''}</td>
+        <td style="color:var(--muted);font-size:0.8rem">${r.createdAt ? r.createdAt.split('T')[0] : '-'}</td>
+        <td><button class="dbtn" onclick="deleteReview('${d.id}')">🗑</button></td>
+      </tr>`;
+    }).join('');
+  } catch(e) { toast('Error loading reviews: ' + e.message); }
+}
+window.deleteAllReviews = async function() {
+  if (!confirm('Delete ALL reviews? This cannot be undone!')) return;
+  try {
+    const snap = await getDocs(collection(db, 'reviews'));
+    for (const d of snap.docs) {
+      await deleteDoc(doc(db, 'reviews', d.id));
+    }
+    toast('All reviews deleted');
+    loadReviews();
+  } catch(e) { toast('Error: ' + e.message); }
+};
+window.deleteReview = async function(id) {
+  if (!confirm('Delete this review?')) return;
+  try {
+    await deleteDoc(doc(db, 'reviews', id));
+    toast('Review deleted');
+    loadReviews();
+  } catch(e) { toast('Error: ' + e.message); }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!--
+  VEXLUR LIVE PRICE SYNC
+  Paste this script at the bottom of your main website's HTML, just before </body>
+  
+  Then add these data attributes to your price elements:
+    data-vexlur-price="Basic exterior wash"
+    data-vexlur-price="Full interior & exterior"
+    data-vexlur-price="Premium detail package"
+  
+  Example:
+    <span data-vexlur-price="Basic exterior wash">₹399</span>
+  
+  The price will update automatically whenever you change it in the admin panel.
+-->
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCaTnIt5iXJ2UAJ4wenkd08QpFuJZUBBAI",
+  authDomain: "vexlur-admin.firebaseapp.com",
+  projectId: "vexlur-admin",
+  storageBucket: "vexlur-admin.firebasestorage.app",
+  messagingSenderId: "248893225520",
+  appId: "1:248893225520:web:5b9eb8714215ae8909cbf5"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// Listen for real-time price changes
+onSnapshot(collection(db, 'packages'), (snap) => {
+  snap.forEach(docSnap => {
+    const pkg = docSnap.data();
+    // Find all elements with matching data attribute and update price
+    document.querySelectorAll(`[data-vexlur-price="${pkg.name}"]`).forEach(el => {
+      el.textContent = pkg.price ? `₹${pkg.price.toLocaleString()}` :'COMING SOON..';
+    });
+    // Also update description if element exists
+    document.querySelectorAll(`[data-vexlur-desc="${pkg.name}"]`).forEach(el => {
+      el.textContent = pkg.desc;
+    });
+  });
+});
+</script>
